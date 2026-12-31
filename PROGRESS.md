@@ -4,12 +4,13 @@
 - [x] Project structure, theme, palette
 - [x] Coin amounts in one config file
 - [x] Splash, Home, navigation (other screens are placeholders)
-- [x] App code (lib/) passes `dart analyze` with no issues (Dart 3.14.5, Flutter 3.47.0)
-- [ ] Tests run (written in test/, not yet run)
-- [ ] Android build and launch on a device
+- [x] App code (lib/) passes `flutter analyze` (GitHub Actions)
+- [x] Tests pass and the Android debug APK builds (GitHub Actions)
+- [x] Web preview deployed: https://smaker22.github.io/jelly-bloom/
+- [ ] Check the preview on iPhone (Android device test still outstanding)
 
 ## Next
-Phase 2 starts only after Phase 1 runs on a real device or emulator.
+Phase 2 starts once Home and navigation are confirmed in the preview.
 
 ## Decisions
 - Flutter, with the `material_ui` package for Material widgets
