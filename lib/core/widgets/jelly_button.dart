@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
 
 /// The game's main button: a rounded, soft-shadowed pill.
 class JellyButton extends StatelessWidget {

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bloom_background.dart';
 import '../../core/widgets/jelly_art.dart';
 import '../../game/jelly_type.dart';

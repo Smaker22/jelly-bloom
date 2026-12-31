@@ -186,7 +186,7 @@ class BoardView extends StatelessWidget {
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
         duration: const Duration(milliseconds: 420),
-        builder: (_, t, __) => CustomPaint(painter: _SparklePainter(t)),
+        builder: (_, t, _) => CustomPaint(painter: _SparklePainter(t)),
       ),
     );
   }

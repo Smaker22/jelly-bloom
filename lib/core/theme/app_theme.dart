@@ -8,5 +8,9 @@ abstract final class AppTheme {
           seedColor: AppColors.lavender,
           brightness: Brightness.dark,
         ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF1B0B4B),
+          scrolledUnderElevation: 0,
+        ),
       );
 }
