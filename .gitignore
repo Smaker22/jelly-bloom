@@ -1,0 +1,10 @@
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+*.iml
+.idea/
+# Never commit signing keys or passwords
+*.jks
+*.keystore
+key.properties
+local.properties
