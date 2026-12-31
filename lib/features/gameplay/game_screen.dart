@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/audio/sfx.dart';
 import '../../core/widgets/bloom_background.dart';
-import '../../core/widgets/jelly_tile.dart';
 import '../../game/game_state.dart';
 import '../../game/level.dart';
 import '../../game/levels.dart';
+import 'board_view.dart';
 import 'result_view.dart';
 
 class GameScreen extends StatefulWidget {
@@ -22,12 +22,13 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   static const _hint = 'Swipe a jelly to make 3 in a row';
-  static const _frameTime = Duration(milliseconds: 220);
 
   late GameState _game = GameState(widget.level);
 
   /// What is drawn. It trails the game while a move is animating.
-  late Board _shown = _game.board;
+  late Frame _frame = Frame(_game.board);
+  late Board _previous = _game.board;
+  int _tick = 0;
   String _message = _hint;
   int? _selected;
   int? _dragFrom;
@@ -61,6 +62,7 @@ class _GameScreenState extends State<GameScreen> {
     final result = _game.swap(a, b);
     if (!result.valid) {
       HapticFeedback.vibrate();
+      Sfx.play(Sound.nomatch);
       setState(() {
         _selected = null;
         _message = 'No match there';
@@ -75,17 +77,39 @@ class _GameScreenState extends State<GameScreen> {
           ? 'Cascade x${result.merges}! +${result.points}'
           : 'Merge! +${result.points}';
     });
+    var wave = 0;
     for (final frame in result.frames) {
-      setState(() => _shown = frame);
-      await Future<void>.delayed(_frameTime);
+      if (frame.swapped.isNotEmpty) Sfx.play(Sound.swap);
+      if (frame.bursts.isNotEmpty) {
+        // Each wave of a cascade sounds higher.
+        Sfx.play([Sound.merge1, Sound.merge2, Sound.merge3][math.min(wave, 2)]);
+        HapticFeedback.mediumImpact();
+        wave++;
+      }
+      setState(() {
+        _previous = _frame.board;
+        _frame = frame;
+        _tick++;
+      });
+      await Future<void>.delayed(Duration(
+          milliseconds: frame.swapped.isNotEmpty
+              ? 200
+              : frame.drops.isNotEmpty
+                  ? 340
+                  : 300));
       if (!mounted) return;
+    }
+    if (_game.status != GameStatus.playing) {
+      Sfx.play(_game.status == GameStatus.won ? Sound.win : Sound.lose);
     }
     setState(() => _busy = false);
   }
 
   void _retry() => setState(() {
         _game = GameState(widget.level);
-        _shown = _game.board;
+        _frame = Frame(_game.board);
+        _previous = _game.board;
+        _tick++;
         _message = _hint;
         _selected = null;
       });
@@ -104,7 +128,16 @@ class _GameScreenState extends State<GameScreen> {
         : 'Made ${_game.made}/${level.targetCount}    Score ${_game.score}';
 
     return Scaffold(
-      appBar: AppBar(title: Text('Level ${level.number}')),
+      appBar: AppBar(
+        title: Text('Level ${level.number}'),
+        actions: [
+          IconButton(
+            tooltip: Sfx.muted ? 'Turn sound on' : 'Turn sound off',
+            onPressed: () => setState(() => Sfx.muted = !Sfx.muted),
+            icon: Icon(Sfx.muted ? Icons.volume_off : Icons.volume_up),
+          ),
+        ],
+      ),
       body: BloomBackground(
         child: !_busy && _game.status != GameStatus.playing
             ? ResultView(
@@ -136,62 +169,19 @@ class _GameScreenState extends State<GameScreen> {
 
   Widget _board() {
     return LayoutBuilder(
-      builder: (context, box) {
-        final cell = (math.min(box.maxWidth, box.maxHeight) / GameState.size)
-            .floorToDouble();
-        return SizedBox(
-          width: cell * GameState.size,
-          height: cell * GameState.size,
-          child: Wrap(
-            children: [
-              for (var i = 0; i < GameState.cells; i++) _cell(i, cell),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _cell(int index, double size) {
-    final type = _shown[index];
-    final selected = _selected == index;
-    return GestureDetector(
-      key: ValueKey('cell-$index'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _tap(index),
-      onPanStart: (_) {
-        _dragFrom = index;
-        _drag = Offset.zero;
-      },
-      onPanUpdate: (details) => _swipe(details.delta),
-      child: Container(
-        width: size,
-        height: size,
-        padding: const EdgeInsets.all(1.5),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: selected ? AppColors.butter : const Color(0xB3FFFFFF),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? AppColors.ink : AppColors.lavender,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: type == null
-              ? null
-              // A new key replays the pop when the jelly here changes.
-              : TweenAnimationBuilder<double>(
-                  key: ValueKey(type),
-                  tween: Tween(begin: 0.5, end: 1),
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutBack,
-                  builder: (_, scale, child) =>
-                      Transform.scale(scale: scale, child: child),
-                  child: Center(
-                    child: JellyTile(type: type, size: size * 0.82),
-                  ),
-                ),
-        ),
+      builder: (context, box) => BoardView(
+        frame: _frame,
+        previous: _previous,
+        tick: _tick,
+        selected: _selected,
+        cellSize: (math.min(box.maxWidth, box.maxHeight) / GameState.size)
+            .floorToDouble(),
+        onTap: _tap,
+        onDragStart: (index) {
+          _dragFrom = index;
+          _drag = Offset.zero;
+        },
+        onDragUpdate: _swipe,
       ),
     );
   }

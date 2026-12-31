@@ -45,7 +45,7 @@ void main() {
     final g = game({0: c, 1: c, 9: c});
     final result = g.swap(9, 2);
     expect(result.valid, true);
-    final merged = result.frames[1];
+    final merged = result.frames[1].board;
     expect(merged[2], r);
     expect(merged[0], null);
     expect(merged[1], null);
@@ -55,9 +55,16 @@ void main() {
     expect(g.matches().isEmpty, true);
   });
 
+  test('frames say what to animate', () {
+    final result = game({0: c, 1: c, 9: c}).swap(9, 2);
+    expect(result.frames[0].swapped[2], 9);
+    expect(result.frames[1].absorbed[0], 2);
+    expect(result.frames[2].drops[0], 1);
+  });
+
   test('matched rainbows burst', () {
     final g = game({0: r, 1: r, 9: r});
-    final merged = g.swap(9, 2).frames[1];
+    final merged = g.swap(9, 2).frames[1].board;
     expect([merged[0], merged[1], merged[2]], [null, null, null]);
   });
 

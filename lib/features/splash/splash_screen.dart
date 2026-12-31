@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/app_routes.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bloom_background.dart';
-import '../../core/widgets/jelly_blob.dart';
+import '../../core/widgets/jelly_art.dart';
+import '../../game/jelly_type.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -38,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen> {
     return const Scaffold(
       body: BloomBackground(
         child: Center(
-          child: JellyBlob(color: AppColors.lavender, size: 160),
+          child: JellyArt(type: JellyType.crystal, size: 160),
         ),
       ),
     );

@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/jelly_blob.dart';
+import '../../core/widgets/jelly_art.dart';
 import '../../core/widgets/jelly_button.dart';
+import '../../game/jelly_type.dart';
 
 /// The Level Completed and Game Over screens.
 class ResultView extends StatelessWidget {
@@ -30,8 +31,7 @@ class ResultView extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            JellyBlob(
-                color: won ? AppColors.mint : AppColors.lavender, size: 130),
+            JellyArt(type: won ? JellyType.rainbow : JellyType.bubble, size: 130),
             const SizedBox(height: 16),
             Text(won ? 'Level Completed!' : 'Game Over',
                 style: const TextStyle(

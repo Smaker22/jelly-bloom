@@ -14,6 +14,11 @@
 - [x] Level select, 5 starter levels, completed and game over screens
 - [ ] Playtest on iPhone
 
+## Phase 3: Visual polish (in progress)
+- [x] Six jelly characters; swap, merge, fall and sparkle animations
+- [x] Original sound effects (generated in code), haptics, mute button
+- [ ] Playtest; polish the other screens
+
 ## Next
 Phase 3 (visual polish) starts after Phase 2 is playtested.
 

@@ -5,6 +5,33 @@ enum GameStatus { playing, won, lost }
 
 typedef Board = List<JellyType?>;
 
+/// One step of a move, with what the screen needs to animate it.
+class Frame {
+  const Frame(
+    this.board, {
+    this.swapped = const {},
+    this.absorbed = const {},
+    this.bursts = const {},
+    this.drops = const {},
+    this.shuffled = false,
+  });
+
+  final Board board;
+
+  /// Cell -> the cell its jelly came from in a swap.
+  final Map<int, int> swapped;
+
+  /// Matched cell -> the cell it flew into.
+  final Map<int, int> absorbed;
+
+  /// Cells where something new was made or burst.
+  final Set<int> bursts;
+
+  /// Cell -> how many rows its jelly fell.
+  final Map<int, int> drops;
+  final bool shuffled;
+}
+
 /// What happened after a swap.
 class MoveResult {
   const MoveResult({
@@ -20,9 +47,8 @@ class MoveResult {
   /// Number of merge waves. 2 or more = a cascade.
   final int merges;
 
-  /// Board snapshots in order, for the screen to play back:
-  /// swapped, then "merged" and "fallen" for each wave.
-  final List<Board> frames;
+  /// Steps in order: swapped, then "merged" and "fallen" for each wave.
+  final List<Frame> frames;
 }
 
 /// Swap-and-merge rules. Pure Dart, so it is easy to test.
@@ -130,17 +156,21 @@ class GameState {
     }
 
     movesLeft--;
-    final frames = <Board>[board];
+    final frames = [
+      Frame(board, swapped: {a: b, b: a}),
+    ];
     var points = 0;
     var waves = 0;
     var found = matches();
     // The limit is only a safety net against an endless cascade.
     while (found.isNotEmpty && waves < 50) {
       waves++;
-      points += _merge(found, [b, a], waves);
-      frames.add(board);
-      _fall();
-      frames.add(board);
+      final absorbed = <int, int>{};
+      final bursts = <int>{};
+      points += _merge(found, [b, a], waves, absorbed, bursts);
+      frames.add(Frame(board, absorbed: absorbed, bursts: bursts));
+      final drops = _fall();
+      frames.add(Frame(board, drops: drops));
       found = matches();
     }
 
@@ -148,14 +178,15 @@ class GameState {
     _updateStatus();
     if (status == GameStatus.playing && findMove() == null) {
       _shuffle();
-      frames.add(board);
+      frames.add(Frame(board, shuffled: true));
     }
     return MoveResult(
         valid: true, points: points, merges: waves, frames: frames);
   }
 
   /// Turns each joined group of matched jellies into one higher jelly.
-  int _merge(Set<int> found, List<int> swapped, int wave) {
+  int _merge(Set<int> found, List<int> swapped, int wave,
+      Map<int, int> absorbed, Set<int> bursts) {
     var points = 0;
     final left = Set.of(found);
     final upgrades = <int, JellyType>{};
@@ -179,11 +210,19 @@ class GameState {
       if (next == null) {
         // Rainbow Bloom: the jellies burst.
         points += group.length * 100 * wave;
+        bursts.addAll(group);
+        for (final i in group) {
+          absorbed[i] = i;
+        }
       } else {
         // The new jelly appears where the player moved, if it can.
         final spot = swapped.firstWhere(group.contains,
             orElse: () => group[group.length ~/ 2]);
         upgrades[spot] = next;
+        bursts.add(spot);
+        for (final i in group) {
+          absorbed[i] = spot;
+        }
         points += group.length * 10 * type.level * wave;
         if (next == level.targetJelly) made++;
       }
@@ -196,7 +235,8 @@ class GameState {
   }
 
   /// Jellies drop into gaps and new ones arrive from the top.
-  void _fall() {
+  Map<int, int> _fall() {
+    final drops = <int, int>{};
     for (var col = 0; col < size; col++) {
       var target = size - 1;
       for (var row = size - 1; row >= 0; row--) {
@@ -204,12 +244,17 @@ class GameState {
         if (type == null) continue;
         _board[row * size + col] = null;
         _board[target * size + col] = type;
+        if (target != row) drops[target * size + col] = target - row;
         target--;
       }
+      // New jellies all fall the height of the gap.
+      final gap = target + 1;
       for (; target >= 0; target--) {
         _board[target * size + col] = _draw();
+        drops[target * size + col] = gap;
       }
     }
+    return drops;
   }
 
   void _newBoard() {

@@ -7,8 +7,9 @@ import '../../core/navigation/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bloom_background.dart';
 import '../../core/widgets/coin_pill.dart';
-import '../../core/widgets/jelly_blob.dart';
+import '../../core/widgets/jelly_art.dart';
 import '../../core/widgets/jelly_button.dart';
+import '../../game/jelly_type.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -132,7 +133,7 @@ class _BouncingJellyState extends State<_BouncingJelly>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
-      child: const JellyBlob(color: AppColors.cottonPink, size: 150),
+      child: const JellyArt(type: JellyType.baby, size: 150),
       builder: (context, child) {
         final squish = math.sin(_controller.value * 2 * math.pi) * 0.05;
         return Transform(

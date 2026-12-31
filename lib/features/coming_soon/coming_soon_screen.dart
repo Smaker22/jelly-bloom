@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bloom_background.dart';
-import '../../core/widgets/jelly_blob.dart';
+import '../../core/widgets/jelly_art.dart';
+import '../../game/jelly_type.dart';
 
 /// Temporary stand-in for screens that a later phase will build.
 class ComingSoonScreen extends StatelessWidget {
@@ -20,7 +21,7 @@ class ComingSoonScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const JellyBlob(color: AppColors.butter, size: 120),
+            const JellyArt(type: JellyType.peach, size: 120),
             const SizedBox(height: 20),
             Text('Coming in Phase $phase',
                 style: const TextStyle(fontSize: 20, color: AppColors.ink)),
