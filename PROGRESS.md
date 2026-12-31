@@ -9,15 +9,21 @@
 - [x] Web preview deployed: https://smaker22.github.io/jelly-bloom/
 - [ ] Check the preview on iPhone (Android device test still outstanding)
 
+## Phase 2: Core gameplay
+- [x] 5x5 board, merging, cascades, scoring, moves
+- [x] Level select, 5 starter levels, completed and game over screens
+- [ ] Playtest on iPhone
+
 ## Next
-Phase 2 starts once Home and navigation are confirmed in the preview.
+Phase 3 (visual polish) starts after Phase 2 is playtested.
 
 ## Decisions
 - Flutter, with the `material_ui` package for Material widgets
 - Art is drawn in code; no third-party artwork
+- 3 or more Rainbow Jellies burst and clear (bonus points)
 - No state-management or storage packages until needed
 
 ## Open questions
-- What do 3 Rainbow Jellies (the top level) do? Decide in Phase 2.
+- Currency tests come with Phase 4, when coins can be spent.
 - Purchase validation: without a server, on-device checks can be bypassed. Decide before Phase 5.
 - Permanent app ID, and check that the name "Jelly Bloom" is free on Play and as a trademark.

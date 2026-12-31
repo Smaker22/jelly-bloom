@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jelly_bloom/app.dart';
 import 'package:jelly_bloom/features/splash/splash_screen.dart';
@@ -23,6 +24,15 @@ void main() {
     await tester.tap(find.text('Play'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Coming in Phase 2'), findsOneWidget);
+    expect(find.text('Level 1'), findsOneWidget);
+
+    await tester.tap(find.text('Level 1'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    for (final cell in [0, 1, 2]) {
+      await tester.tap(find.byKey(ValueKey('cell-$cell')));
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('Level Completed!'), findsOneWidget);
   });
 }

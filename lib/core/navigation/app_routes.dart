@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/coming_soon/coming_soon_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/levels/level_select_screen.dart';
 import '../../features/splash/splash_screen.dart';
 
 /// Every screen's address lives here, so adding a screen is a one-place change.
@@ -16,7 +17,7 @@ abstract final class AppRoutes {
   static Map<String, WidgetBuilder> get table => {
         splash: (_) => const SplashScreen(),
         home: (_) => const HomeScreen(),
-        levels: (_) => const ComingSoonScreen(title: 'Levels', phase: 2),
+        levels: (_) => const LevelSelectScreen(),
         dailyRewards: (_) =>
             const ComingSoonScreen(title: 'Daily Rewards', phase: 4),
         shop: (_) => const ComingSoonScreen(title: 'Coin Shop', phase: 5),
