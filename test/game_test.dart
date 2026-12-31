@@ -4,104 +4,86 @@ import 'package:jelly_bloom/game/jelly_type.dart';
 import 'package:jelly_bloom/game/level.dart';
 import 'package:jelly_bloom/game/levels.dart';
 
-const b = JellyType.baby;
-const u = JellyType.bubble;
-const m = JellyType.mint;
+const c = JellyType.crystal;
 const r = JellyType.rainbow;
 
 const open = Level(number: 1, moves: 10, targetScore: 100000);
 
-GameState game(Map<int, JellyType> jellies, {Level level = open}) =>
-    GameState(level, board: List.generate(25, (i) => jellies[i]));
+/// A board with no lines of three, with some cells replaced.
+GameState game(Map<int, JellyType> jellies, {Level level = open}) => GameState(
+      level,
+      board: List.generate(
+          49, (i) => jellies[i] ?? JellyType.values[(i % 7 + 2 * (i ~/ 7)) % 4]),
+    );
 
 void main() {
-  test('two jellies do not merge', () {
-    final g = game({0: b});
-    final result = g.place(1);
-    expect(result.merges, 0);
-    expect(g.cell(0), b);
-    expect(g.cell(1), b);
+  test('a new board is full, has no lines and has a move', () {
+    for (final level in levels) {
+      final g = GameState(level);
+      expect(g.board.contains(null), false);
+      expect(g.matches().isEmpty, true);
+      expect(g.findMove() == null, false);
+    }
   });
 
-  test('three merge into the cell just placed', () {
-    final g = game({0: b, 2: b});
-    final result = g.place(1);
-    expect(result.points, 30);
-    expect(g.cell(1), u);
-    expect(g.cell(0), null);
-    expect(g.cell(2), null);
-  });
-
-  test('a group bigger than three merges completely', () {
-    final g = game({0: b, 2: b, 6: b});
-    expect(g.place(1).points, 40);
-    expect([g.cell(0), g.cell(2), g.cell(6)], [null, null, null]);
-  });
-
-  test('diagonals do not connect', () {
-    final g = game({0: b, 12: b});
-    expect(g.place(6).merges, 0);
-  });
-
-  test('rows do not wrap around', () {
-    final g = game({3: b, 4: b});
-    expect(g.place(5).merges, 0);
-  });
-
-  test('merges cascade and score more', () {
-    final g = game({0: b, 2: b, 6: u, 11: u});
-    final result = g.place(1);
-    expect(result.merges, 2);
-    expect(result.points, 30 + 120);
-    expect(g.cell(1), m);
-  });
-
-  test('three rainbows burst', () {
-    final g = GameState(
-      const Level(number: 1, moves: 5, targetScore: 100000),
-      board: List.generate(25, (i) => i == 0 || i == 2 ? r : null),
-    )..next = r;
-    expect(g.place(1).points, 300);
-    expect(g.cell(1), null);
-  });
-
-  test('an occupied or outside cell costs no move', () {
-    final g = game({0: b});
-    expect(g.place(0).valid, false);
-    expect(g.place(-1).valid, false);
-    expect(g.place(25).valid, false);
+  test('a swap with no match changes nothing', () {
+    final g = game({});
+    final before = '${g.board}';
+    expect(g.swap(0, 1).valid, false);
+    expect('${g.board}', before);
     expect(g.movesLeft, 10);
   });
 
-  test('running out of moves loses', () {
-    final g = game({}, level: const Level(number: 1, moves: 1, targetScore: 99));
-    g.place(0);
-    expect(g.status, GameStatus.lost);
-    expect(g.place(1).valid, false);
+  test('only neighbours can swap, and rows do not wrap', () {
+    expect(GameState.adjacent(0, 1), true);
+    expect(GameState.adjacent(0, 7), true);
+    expect(GameState.adjacent(0, 8), false);
+    expect(GameState.adjacent(6, 7), false);
   });
 
-  test('reaching the goal on the last move wins', () {
-    final g = game({0: b, 1: b},
-        level: const Level(number: 1, moves: 1, targetJelly: u));
-    g.place(2);
+  test('three in a row merge where the player moved', () {
+    final g = game({0: c, 1: c, 9: c});
+    final result = g.swap(9, 2);
+    expect(result.valid, true);
+    final merged = result.frames[1];
+    expect(merged[2], r);
+    expect(merged[0], null);
+    expect(merged[1], null);
+    expect(g.movesLeft, 9);
+    expect(result.points >= 150, true);
+    expect(g.board.contains(null), false);
+    expect(g.matches().isEmpty, true);
+  });
+
+  test('matched rainbows burst', () {
+    final g = game({0: r, 1: r, 9: r});
+    final merged = g.swap(9, 2).frames[1];
+    expect([merged[0], merged[1], merged[2]], [null, null, null]);
+  });
+
+  test('making the target jelly wins, even on the last move', () {
+    final g = game({0: c, 1: c, 9: c},
+        level: const Level(number: 1, moves: 1, targetJelly: r));
+    g.swap(9, 2);
     expect(g.status, GameStatus.won);
   });
 
-  test('a full board loses', () {
-    final g = game({for (var i = 0; i < 24; i++) i: i.isEven ? m : r});
-    g.place(24);
+  test('running out of moves loses', () {
+    final g = game({0: c, 1: c, 9: c},
+        level: const Level(number: 1, moves: 1, targetScore: 1000000));
+    g.swap(9, 2);
     expect(g.status, GameStatus.lost);
+    expect(g.swap(0, 1).valid, false);
   });
 
-  test('the same level gives the same jellies', () {
+  test('the same swaps give the same game', () {
     String play() {
-      final g = GameState(levels[4]);
-      final seen = <JellyType>[];
-      for (var i = 0; i < 25 && g.status == GameStatus.playing; i++) {
-        seen.add(g.next);
-        g.place(i);
+      final g = GameState(levels[3]);
+      for (var i = 0; i < 10 && g.status == GameStatus.playing; i++) {
+        final (a, b) = g.findMove()!;
+        g.swap(a, b);
       }
-      return '$seen ${g.score}';
+      return '${g.board} ${g.score}';
     }
 
     expect(play(), play());

@@ -10,7 +10,7 @@
 - [ ] Check the preview on iPhone (Android device test still outstanding)
 
 ## Phase 2: Core gameplay
-- [x] 5x5 board, merging, cascades, scoring, moves
+- [x] 7x7 swap-and-merge board, gravity, cascades, scoring, moves
 - [x] Level select, 5 starter levels, completed and game over screens
 - [ ] Playtest on iPhone
 
@@ -20,7 +20,9 @@ Phase 3 (visual polish) starts after Phase 2 is playtested.
 ## Decisions
 - Flutter, with the `material_ui` package for Material widgets
 - Art is drawn in code; no third-party artwork
-- 3 or more Rainbow Jellies burst and clear (bonus points)
+- Swap-and-merge (match-3 style) replaced tap-to-place on 2027-01-01, at the owner's request
+- Three matched Rainbow Jellies burst for bonus points
+- Only the five lowest jellies fall from the top
 - No state-management or storage packages until needed
 
 ## Open questions
