@@ -19,6 +19,8 @@
 - [x] Original sound effects (generated in code), haptics, mute button
 - [ ] Playtest; polish the other screens
 
+- Look changed from pastel to bright candy colours on deep purple (owner request)
+
 ## Next
 Phase 3 (visual polish) starts after Phase 2 is playtested.
 

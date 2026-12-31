@@ -27,7 +27,7 @@ class JellyButton extends StatelessWidget {
         label: Text(label),
         style: FilledButton.styleFrom(
           backgroundColor: color,
-          foregroundColor: AppColors.ink,
+          foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
           textStyle:
               const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),

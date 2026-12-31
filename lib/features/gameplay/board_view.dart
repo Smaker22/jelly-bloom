@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/jelly_tile.dart';
@@ -75,10 +75,10 @@ class BoardView extends StatelessWidget {
       height: cellSize - 3,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.butter : const Color(0x99FFFFFF),
+          color: isSelected ? AppColors.butter : const Color(0x59000000),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColors.ink : const Color(0x80BDA8F5),
+            color: isSelected ? Colors.white : const Color(0x33FFFFFF),
             width: isSelected ? 2 : 1,
           ),
         ),

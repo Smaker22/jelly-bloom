@@ -52,12 +52,12 @@ class HomeScreen extends StatelessWidget {
                               style: TextStyle(
                                   fontSize: 52,
                                   fontWeight: FontWeight.w900,
-                                  color: AppColors.ink),
+                                  color: Colors.white),
                             ),
                           ),
                           Text('Merge. Bloom. Repeat.',
                               style: TextStyle(
-                                  fontSize: 18, color: AppColors.ink)),
+                                  fontSize: 18, color: Colors.white)),
                           SizedBox(height: 32),
                           _BouncingJelly(),
                         ],

@@ -1,0 +1,24 @@
+# Saves a screenshot of the game to the "screenshots" branch for review.
+name: Screenshot
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: flutter pub get
+      - run: flutter test tool/shot_test.dart --update-goldens
+      - run: |
+          cp tool/shot.png /tmp/shot.png
+          git checkout --orphan screenshots
+          git rm -rfq --cached .
+          cp /tmp/shot.png shot.png
+          git add shot.png
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm screenshot
+          git push -f origin screenshots

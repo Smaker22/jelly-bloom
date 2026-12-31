@@ -24,7 +24,7 @@ class ComingSoonScreen extends StatelessWidget {
             const JellyArt(type: JellyType.peach, size: 120),
             const SizedBox(height: 20),
             Text('Coming in Phase $phase',
-                style: const TextStyle(fontSize: 20, color: AppColors.ink)),
+                style: const TextStyle(fontSize: 20, color: Colors.white)),
           ],
         ),
       ),

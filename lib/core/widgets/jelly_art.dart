@@ -24,12 +24,12 @@ const _white = Color(0xFFFFFFFF);
 
 /// (light, main, deep) for each jelly.
 const _shades = [
-  (Color(0xFFFFE1EF), Color(0xFFFF92C2), Color(0xFFD9488A)),
-  (Color(0xFFDDF0FF), Color(0xFF6FB9FF), Color(0xFF2F6FD0)),
-  (Color(0xFFDDFBEA), Color(0xFF55D6A4), Color(0xFF189B70)),
-  (Color(0xFFFFEBD6), Color(0xFFFFA45E), Color(0xFFDD6420)),
-  (Color(0xFFEFE6FF), Color(0xFFA581F5), Color(0xFF6340C4)),
-  (Color(0xFFFFF6C9), Color(0xFFFFCF3F), Color(0xFFD97A00)),
+  (Color(0xFFFF9BB5), Color(0xFFFF1F5E), Color(0xFFA80036)), // red
+  (Color(0xFF8FE3FF), Color(0xFF0A8CFF), Color(0xFF0344A8)), // blue
+  (Color(0xFFB8FF8A), Color(0xFF1FCC3C), Color(0xFF06701F)), // green
+  (Color(0xFFFFD27A), Color(0xFFFF7A00), Color(0xFFAD3D00)), // orange
+  (Color(0xFFE7A8FF), Color(0xFF9B22F2), Color(0xFF4B0890)), // purple
+  (Color(0xFFFFF59A), Color(0xFFFFC400), Color(0xFFC06A00)), // gold
 ];
 
 class _JellyPainter extends CustomPainter {
@@ -77,7 +77,7 @@ class _JellyPainter extends CustomPainter {
       body,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
+        ..strokeWidth = 3
         ..color = type == JellyType.rainbow ? const Color(0xFF8A55C8) : deep,
     );
 
@@ -133,12 +133,22 @@ class _JellyPainter extends CustomPainter {
         _sparkle(canvas, const Offset(14, 26), 7);
     }
 
+    // Light bouncing back off the bottom edge gives a wet, glassy look.
+    canvas.save();
+    canvas.clipPath(body);
+    canvas.drawOval(
+        const Rect.fromLTWH(18, 78, 64, 20),
+        Paint()
+          ..color = light.withValues(alpha: 0.7)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+    canvas.restore();
+
     // Glossy highlight.
     canvas.save();
     canvas.translate(31, 31);
     canvas.rotate(-0.6);
-    canvas.drawOval(const Rect.fromLTWH(-11, -6, 22, 12),
-        Paint()..color = _white.withValues(alpha: 0.75));
+    canvas.drawOval(const Rect.fromLTWH(-13, -7, 26, 14),
+        Paint()..color = _white.withValues(alpha: 0.9));
     canvas.restore();
     canvas.drawCircle(const Offset(22, 45), 3.2,
         Paint()..color = _white.withValues(alpha: 0.7));
@@ -249,7 +259,7 @@ class _JellyPainter extends CustomPainter {
     for (final x in const [23.0, 77.0]) {
       canvas.drawOval(
           Rect.fromCenter(center: Offset(x, 68), width: 13, height: 8),
-          Paint()..color = const Color(0x66FF4F8B));
+          Paint()..color = const Color(0x55FFFFFF));
     }
 
     switch (type) {
