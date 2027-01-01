@@ -53,6 +53,10 @@ Put this project in a GitHub repository. The included workflow builds a test APK
     test/          automated tests
     assets/        sounds and images (added in Phase 3)
 
+## Credits
+Spoken cheers were generated with the Kokoro voice model (Apache 2.0). Other sounds and
+all artwork were made in code for this game.
+
 ## Publishing (later)
 Needs a Google Play developer account (paid, one-time). New personal accounts must run a closed
 test with at least 12 testers opted in for 14 days in a row before applying for production,

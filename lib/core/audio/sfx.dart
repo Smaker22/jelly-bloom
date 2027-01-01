@@ -1,6 +1,22 @@
 import 'sfx_player_io.dart' if (dart.library.js_interop) 'sfx_player_web.dart';
 
-enum Sound { swap, nomatch, merge1, merge2, merge3, win, lose }
+enum Sound {
+  swap,
+  nomatch,
+  merge1,
+  merge2,
+  merge3,
+  win,
+  lose,
+
+  // Spoken cheers.
+  wow,
+  sweet,
+  amazing,
+  awesome,
+  marvelous,
+  fantastic,
+}
 
 /// Sound effects. Off until main() turns them on, so tests stay silent.
 abstract final class Sfx {

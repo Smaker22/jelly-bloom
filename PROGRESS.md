@@ -21,6 +21,8 @@
 
 - Look changed from pastel to bright candy colours on deep purple (owner request)
 
+- [x] Spoken cheers and pop-up words on matches
+
 ## Next
 Phase 3 (visual polish) starts after Phase 2 is playtested.
 

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/audio/sfx.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/widgets/bloom_background.dart';
 import '../../game/game_state.dart';
 import '../../game/level.dart';
@@ -21,6 +22,15 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
+  /// Bigger cascades earn bigger praise; each pair takes turns.
+  static const _cheers = [
+    [Sound.wow, Sound.sweet],
+    [Sound.amazing, Sound.awesome],
+    [Sound.marvelous, Sound.fantastic],
+  ];
+
+  int _matches = 0;
+  String? _cheer;
   static const _hint = 'Swipe a jelly to make 3 in a row';
 
   late GameState _game = GameState(widget.level);
@@ -77,6 +87,8 @@ class _GameScreenState extends State<GameScreen> {
           ? 'Cascade x${result.merges}! +${result.points}'
           : 'Merge! +${result.points}';
     });
+    final cheer =
+        _cheers[math.min(result.merges, _cheers.length) - 1][_matches++ % 2];
     var wave = 0;
     for (final frame in result.frames) {
       if (frame.swapped.isNotEmpty) Sfx.play(Sound.swap);
@@ -84,6 +96,11 @@ class _GameScreenState extends State<GameScreen> {
         // Each wave of a cascade sounds higher.
         Sfx.play([Sound.merge1, Sound.merge2, Sound.merge3][math.min(wave, 2)]);
         HapticFeedback.mediumImpact();
+        if (wave == 0) {
+          Sfx.play(cheer);
+          _cheer =
+              '${cheer.name[0].toUpperCase()}${cheer.name.substring(1)}!';
+        }
         wave++;
       }
       setState(() {
@@ -110,6 +127,7 @@ class _GameScreenState extends State<GameScreen> {
         _frame = Frame(_game.board);
         _previous = _game.board;
         _tick++;
+        _cheer = null;
         _message = _hint;
         _selected = null;
       });
@@ -157,12 +175,50 @@ class _GameScreenState extends State<GameScreen> {
                     const SizedBox(height: 8),
                     Text('Moves ${_game.movesLeft}    $progress',
                         style: const TextStyle(fontSize: 18)),
-                    Expanded(child: Center(child: _board())),
+                    Expanded(
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          _board(),
+                          if (_cheer != null) _cheerBanner(_cheer!),
+                        ],
+                      ),
+                    ),
                     Text(_message, style: const TextStyle(fontSize: 18)),
                     const SizedBox(height: 16),
                   ],
                 ),
               ),
+      ),
+    );
+  }
+
+  /// The word that pops up over the board and fades away.
+  Widget _cheerBanner(String word) {
+    return IgnorePointer(
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(_matches),
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 900),
+        builder: (_, t, child) => Opacity(
+          opacity: t < 0.7 ? 1 : (1 - t) / 0.3,
+          child: Transform.scale(
+            scale: 0.5 + 0.5 * Curves.easeOutBack.transform(math.min(1, t * 3)),
+            child: child,
+          ),
+        ),
+        child: Text(
+          word,
+          style: const TextStyle(
+            fontSize: 48,
+            fontWeight: FontWeight.w900,
+            color: AppColors.butter,
+            shadows: [
+              Shadow(color: Colors.black, blurRadius: 12),
+              Shadow(color: AppColors.cottonPink, offset: Offset(0, 4)),
+            ],
+          ),
+        ),
       ),
     );
   }

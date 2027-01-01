@@ -24,7 +24,13 @@ class SfxPlayer {
         'merge2',
         'merge3',
         'win',
-        'lose'
+        'lose',
+        'wow',
+        'sweet',
+        'amazing',
+        'awesome',
+        'marvelous',
+        'fantastic',
       ]) {
         _load(created, name);
       }
