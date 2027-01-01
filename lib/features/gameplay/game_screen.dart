@@ -21,7 +21,23 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
+class _GameScreenState extends State<GameScreen>
+    with SingleTickerProviderStateMixin {
+  /// Drives the shake and flash of a merge.
+  late final AnimationController _impact = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+  );
+
+  /// The cascade wave being shown, from 1. Zero between merges.
+  int _wave = 0;
+
+  @override
+  void dispose() {
+    _impact.dispose();
+    super.dispose();
+  }
+
   /// Bigger cascades earn bigger praise; each pair takes turns.
   static const _cheers = [
     [Sound.wow, Sound.sweet],
@@ -104,14 +120,20 @@ class _GameScreenState extends State<GameScreen> {
       if (frame.bursts.isNotEmpty) {
         // Each wave of a cascade sounds higher.
         Sfx.play([Sound.merge1, Sound.merge2, Sound.merge3][math.min(wave, 2)]);
-        HapticFeedback.mediumImpact();
+        wave >= 1
+            ? HapticFeedback.heavyImpact()
+            : HapticFeedback.mediumImpact();
         if (wave == 0) {
           Sfx.play(cheer);
           _cheer = _phrases[cheer];
         }
         wave++;
+        if (!MediaQuery.disableAnimationsOf(context)) {
+          _impact.forward(from: 0);
+        }
       }
       setState(() {
+        _wave = wave;
         _previous = _frame.board;
         _frame = frame;
         _tick++;
@@ -127,7 +149,10 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.status != GameStatus.playing) {
       Sfx.play(_game.status == GameStatus.won ? Sound.win : Sound.lose);
     }
-    setState(() => _busy = false);
+    setState(() {
+      _busy = false;
+      _wave = 0;
+    });
   }
 
   void _retry() => setState(() {
@@ -187,7 +212,7 @@ class _GameScreenState extends State<GameScreen> {
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          _board(),
+                          _shaken(_board()),
                           if (_cheer != null) _cheerBanner(_cheer!),
                         ],
                       ),
@@ -198,6 +223,37 @@ class _GameScreenState extends State<GameScreen> {
                 ),
               ),
       ),
+    );
+  }
+
+  /// Shakes and flashes the board; cascades hit harder.
+  Widget _shaken(Widget board) {
+    return AnimatedBuilder(
+      animation: _impact,
+      child: board,
+      builder: (_, child) {
+        final left = _impact.isAnimating ? 1 - _impact.value : 0.0;
+        final strength = math.min(_wave, 4) * 3.0;
+        return Transform.translate(
+          offset: Offset(
+              math.sin(_impact.value * math.pi * 8) * strength * left, 0),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              child!,
+              if (left > 0)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ColoredBox(
+                      color:
+                          Colors.white.withValues(alpha: 0.22 * left * left),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -250,6 +306,9 @@ class _GameScreenState extends State<GameScreen> {
           _drag = Offset.zero;
         },
         onDragUpdate: _swipe,
+        onPress: () => Sfx.play(Sound.tap),
+        wave: _wave,
+        excited: _wave > 1,
       ),
     );
   }

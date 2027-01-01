@@ -1,6 +1,7 @@
 import 'sfx_player_io.dart' if (dart.library.js_interop) 'sfx_player_web.dart';
 
 enum Sound {
+  tap,
   swap,
   nomatch,
   merge1,

@@ -18,6 +18,7 @@ class SfxPlayer {
       final created = _context = web.AudioContext();
       created.resume();
       for (final name in const [
+        'tap',
         'swap',
         'nomatch',
         'merge1',

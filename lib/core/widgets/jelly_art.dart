@@ -8,7 +8,20 @@ import '../theme/app_colors.dart';
 /// The six jelly characters, drawn in code. Each has its own shape and face,
 /// so they can be told apart without relying on colour.
 class JellyArt extends StatelessWidget {
-  const JellyArt({super.key, required this.type, this.size = 100});
+  const JellyArt({
+    super.key,
+    required this.type,
+    this.size = 100,
+    this.blink = false,
+    this.happy = false,
+    this.look = 0,
+  });
+
+  final bool blink;
+  final bool happy;
+
+  /// -1 looks left, 1 looks right.
+  final int look;
 
   final JellyType type;
   final double size;
@@ -16,7 +29,7 @@ class JellyArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
         size: Size.square(size),
-        painter: _JellyPainter(type),
+        painter: _JellyPainter(type, blink, happy, look),
       );
 }
 
@@ -33,9 +46,12 @@ const _shades = [
 ];
 
 class _JellyPainter extends CustomPainter {
-  const _JellyPainter(this.type);
+  const _JellyPainter(this.type, this.blink, this.happy, this.look);
 
   final JellyType type;
+  final bool blink;
+  final bool happy;
+  final int look;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -232,6 +248,12 @@ class _JellyPainter extends CustomPainter {
   void _face(Canvas canvas) {
     final ink = Paint()..color = AppColors.ink;
     void eye(double x) {
+      if (blink) {
+        canvas.drawLine(
+            Offset(x - 6, 57), Offset(x + 6, 57), _line(AppColors.ink, 3.5));
+        return;
+      }
+      x += look * 2.5;
       canvas.drawOval(
           Rect.fromCenter(center: Offset(x, 57), width: 11, height: 14), ink);
       canvas.drawCircle(Offset(x - 1.8, 53.5), 2.8, Paint()..color = _white);
@@ -260,6 +282,14 @@ class _JellyPainter extends CustomPainter {
       canvas.drawOval(
           Rect.fromCenter(center: Offset(x, 68), width: 13, height: 8),
           Paint()..color = const Color(0x55FFFFFF));
+    }
+
+    // Delighted: closed smiling eyes and a wide open mouth.
+    if (happy) {
+      happyEye(36);
+      happyEye(64);
+      openSmile(39, 87);
+      return;
     }
 
     switch (type) {
@@ -311,5 +341,9 @@ class _JellyPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_JellyPainter oldDelegate) => oldDelegate.type != type;
+  bool shouldRepaint(_JellyPainter oldDelegate) =>
+      oldDelegate.type != type ||
+      oldDelegate.blink != blink ||
+      oldDelegate.happy != happy ||
+      oldDelegate.look != look;
 }

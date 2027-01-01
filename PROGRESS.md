@@ -23,6 +23,8 @@
 
 - [x] Spoken cheers and pop-up words on matches
 
+- [x] Blinking, happy jellies; squishy taps; shake, flash and bigger bursts
+
 ## Next
 Phase 3 (visual polish) starts after Phase 2 is playtested.
 

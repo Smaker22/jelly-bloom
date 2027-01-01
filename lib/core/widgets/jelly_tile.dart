@@ -6,7 +6,18 @@ import 'jelly_art.dart';
 
 /// A jelly on the board, with a small level badge.
 class JellyTile extends StatelessWidget {
-  const JellyTile({super.key, required this.type, required this.size});
+  const JellyTile({
+    super.key,
+    required this.type,
+    required this.size,
+    this.blink = false,
+    this.happy = false,
+    this.look = 0,
+  });
+
+  final bool blink;
+  final bool happy;
+  final int look;
 
   final JellyType type;
   final double size;
@@ -18,7 +29,12 @@ class JellyTile extends StatelessWidget {
       excludeSemantics: true,
       child: Stack(
         children: [
-          JellyArt(type: type, size: size),
+          JellyArt(
+              type: type,
+              size: size,
+              blink: blink,
+              happy: happy,
+              look: look),
           Positioned(
             right: 0,
             bottom: 0,

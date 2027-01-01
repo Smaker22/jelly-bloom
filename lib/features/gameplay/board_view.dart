@@ -7,7 +7,7 @@ import '../../core/widgets/jelly_tile.dart';
 import '../../game/game_state.dart';
 
 /// Draws the board and animates one [Frame] of a move at a time.
-class BoardView extends StatelessWidget {
+class BoardView extends StatefulWidget {
   const BoardView({
     super.key,
     required this.frame,
@@ -18,6 +18,9 @@ class BoardView extends StatelessWidget {
     required this.onTap,
     required this.onDragStart,
     required this.onDragUpdate,
+    required this.onPress,
+    this.wave = 0,
+    this.excited = false,
   });
 
   final Frame frame;
@@ -32,6 +35,81 @@ class BoardView extends StatelessWidget {
   final ValueChanged<int> onTap;
   final ValueChanged<int> onDragStart;
   final ValueChanged<Offset> onDragUpdate;
+
+  /// A finger has just landed on a jelly.
+  final VoidCallback onPress;
+
+  /// Which wave of a cascade this is, from 1. Later waves burst bigger.
+  final int wave;
+
+  /// During a cascade every jelly cheers.
+  final bool excited;
+
+  @override
+  State<BoardView> createState() => _BoardViewState();
+}
+
+class _BoardViewState extends State<BoardView>
+    with SingleTickerProviderStateMixin {
+  static const _steps = 60;
+
+  late final AnimationController _life = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 6),
+  )..addListener(() => _step.value = (_life.value * _steps).floor());
+
+  /// Changes ten times a second, which is plenty for blinking.
+  final _step = ValueNotifier<int>(0);
+  int? _pressed;
+
+  Frame get frame => widget.frame;
+  Board get previous => widget.previous;
+  int get tick => widget.tick;
+  int? get selected => widget.selected;
+  double get cellSize => widget.cellSize;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _life.stop();
+    } else if (!_life.isAnimating) {
+      _life.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    _step.dispose();
+    super.dispose();
+  }
+
+  /// A jelly that blinks and glances about, each at its own moment.
+  Widget _alive(int i) {
+    final happy = widget.excited || frame.bursts.contains(i);
+    return ValueListenableBuilder<int>(
+      valueListenable: _step,
+      builder: (_, step, _) {
+        final mine = (step + i * 23) % _steps;
+        return JellyTile(
+          type: frame.board[i]!,
+          size: cellSize * 0.9,
+          happy: happy,
+          blink: mine < 2,
+          look: mine > 20 && mine < 30
+              ? -1
+              : mine > 34 && mine < 44
+                  ? 1
+                  : 0,
+        );
+      },
+    );
+  }
+
+  void _release() {
+    if (_pressed != null) setState(() => _pressed = null);
+  }
 
   Offset _position(int i) => Offset(
       (i % GameState.size) * cellSize, (i ~/ GameState.size) * cellSize);
@@ -88,7 +166,13 @@ class BoardView extends StatelessWidget {
 
   Widget _jelly(int i) {
     Widget child = Center(
-      child: JellyTile(type: frame.board[i]!, size: cellSize * 0.9),
+      // Squashes under the finger and springs back.
+      child: AnimatedScale(
+        scale: _pressed == i ? 0.78 : 1,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.elasticOut,
+        child: _alive(i),
+      ),
     );
     final from = frame.swapped[i];
     final drop = frame.drops[i];
@@ -185,8 +269,9 @@ class BoardView extends StatelessWidget {
       height: cellSize,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 420),
-        builder: (_, t, _) => CustomPaint(painter: _SparklePainter(t)),
+        duration: const Duration(milliseconds: 520),
+        builder: (_, t, _) =>
+            CustomPaint(painter: _SparklePainter(t, widget.wave)),
       ),
     );
   }
@@ -200,52 +285,81 @@ class BoardView extends StatelessWidget {
       child: GestureDetector(
         key: ValueKey('cell-$i'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => onTap(i),
-        onPanStart: (_) => onDragStart(i),
-        onPanUpdate: (details) => onDragUpdate(details.delta),
+        onTapDown: (_) {
+          setState(() => _pressed = i);
+          widget.onPress();
+        },
+        onTapUp: (_) => _release(),
+        onTapCancel: _release,
+        onTap: () => widget.onTap(i),
+        onPanStart: (_) => widget.onDragStart(i),
+        onPanUpdate: (details) => widget.onDragUpdate(details.delta),
+        onPanEnd: (_) => _release(),
       ),
     );
   }
 }
 
-/// A ring and flying dots where a merge happens.
+/// A ring, flying drops and stars where a merge happens.
 class _SparklePainter extends CustomPainter {
-  const _SparklePainter(this.t);
+  const _SparklePainter(this.t, this.wave);
 
   final double t;
+  final int wave;
 
   static const _colors = [
-    Color(0xFFFF92C2),
-    Color(0xFFFFCF3F),
-    Color(0xFF6FB9FF),
-    Color(0xFF55D6A4),
+    Color(0xFFFF5FA2),
+    Color(0xFFFFD54F),
+    Color(0xFF4FC3FF),
+    Color(0xFF7CFFB2),
   ];
 
   @override
   void paint(Canvas canvas, Size size) {
     if (t >= 1) return;
     final centre = size.center(Offset.zero);
+    final power = 1 + math.min(wave, 4) * 0.25;
+    final fade = 1 - t;
+
     canvas.drawCircle(
       centre,
-      size.width * (0.3 + t * 0.6),
+      size.width * (0.3 + t * 0.8 * power),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 4 * (1 - t)
-        ..color = const Color(0xFFFFFFFF),
+        ..strokeWidth = 6 * fade
+        ..color = const Color(0xFFFFFFFF).withValues(alpha: fade),
     );
-    for (var i = 0; i < 10; i++) {
-      final angle = i / 10 * 2 * math.pi;
-      canvas.drawCircle(
-        centre +
-            Offset(math.cos(angle), math.sin(angle)) *
-                size.width *
-                (0.25 + t * 0.85),
-        size.width * 0.09 * (1 - t),
-        Paint()..color = _colors[i % _colors.length],
-      );
+
+    final drops = 8 + math.min(wave, 4) * 4;
+    for (var i = 0; i < drops; i++) {
+      final angle = i / drops * 2 * math.pi;
+      final reach = size.width * (0.25 + t * (i.isEven ? 1.3 : 0.85) * power);
+      final at = centre +
+          Offset(math.cos(angle), math.sin(angle)) * reach +
+          // Drops fall as they slow down.
+          Offset(0, t * t * size.width * 0.5);
+      final paint = Paint()..color = _colors[i % _colors.length];
+      final r = size.width * 0.13 * fade;
+      if (i.isEven) {
+        canvas.drawPath(_star(at, r * 1.4, angle + t * 5), paint);
+      } else {
+        canvas.drawCircle(at, r, paint);
+      }
     }
   }
 
+  Path _star(Offset c, double r, double turn) {
+    final path = Path();
+    for (var i = 0; i < 10; i++) {
+      final a = turn + i * math.pi / 5;
+      final d = i.isEven ? r : r * 0.45;
+      final p = c + Offset(math.cos(a), math.sin(a)) * d;
+      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    }
+    return path..close();
+  }
+
   @override
-  bool shouldRepaint(_SparklePainter oldDelegate) => oldDelegate.t != t;
+  bool shouldRepaint(_SparklePainter oldDelegate) =>
+      oldDelegate.t != t || oldDelegate.wave != wave;
 }
