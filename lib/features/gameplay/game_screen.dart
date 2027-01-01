@@ -29,6 +29,15 @@ class _GameScreenState extends State<GameScreen> {
     [Sound.marvelous, Sound.fantastic],
   ];
 
+  static const _phrases = {
+    Sound.wow: 'Woohoo! Wow!',
+    Sound.sweet: 'Oh, so sweet!',
+    Sound.amazing: 'That is amazing!',
+    Sound.awesome: 'Super awesome!',
+    Sound.marvelous: 'Simply marvelous!!',
+    Sound.fantastic: 'Absolutely fantastic!!',
+  };
+
   int _matches = 0;
   String? _cheer;
   static const _hint = 'Swipe a jelly to make 3 in a row';
@@ -84,8 +93,8 @@ class _GameScreenState extends State<GameScreen> {
       _busy = true;
       _selected = null;
       _message = result.merges > 1
-          ? 'Cascade x${result.merges}! +${result.points}'
-          : 'Merge! +${result.points}';
+          ? 'Boom! ${result.merges}x cascade blasts in +${result.points}!'
+          : 'Jellies smashed together! +${result.points}!';
     });
     final cheer =
         _cheers[math.min(result.merges, _cheers.length) - 1][_matches++ % 2];
@@ -98,8 +107,7 @@ class _GameScreenState extends State<GameScreen> {
         HapticFeedback.mediumImpact();
         if (wave == 0) {
           Sfx.play(cheer);
-          _cheer =
-              '${cheer.name[0].toUpperCase()}${cheer.name.substring(1)}!';
+          _cheer = _phrases[cheer];
         }
         wave++;
       }
@@ -207,8 +215,11 @@ class _GameScreenState extends State<GameScreen> {
             child: child,
           ),
         ),
-        child: Text(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
           word,
+          textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 48,
             fontWeight: FontWeight.w900,
@@ -218,6 +229,7 @@ class _GameScreenState extends State<GameScreen> {
               Shadow(color: AppColors.cottonPink, offset: Offset(0, 4)),
             ],
           ),
+        ),
         ),
       ),
     );
